@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exoplanet Detection - AI Analysis Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2em;
+        }
+        
+        .form-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .form-section h2 {
+            margin-bottom: 25px;
+            color: #667eea;
+            font-size: 1.8em;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95em;
+        }
+        
+        input {
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-sample {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(56, 239, 125, 0.3);
+        }
+        
+        .btn-sample:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(56, 239, 125, 0.5);
+        }
+        
+        .btn-download {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #333;
+            padding: 18px 50px;
+            font-size: 18px;
+            box-shadow: 0 10px 30px rgba(250, 112, 154, 0.3);
+        }
+        
+        .btn-download:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(250, 112, 154, 0.5);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 50px;
+            border-radius: 20px;
+            margin: 30px 0;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .confidence {
+            font-size: 2em;
+            opacity: 0.95;
+            background: rgba(255, 255, 255, 0.2);
+            display: inline-block;
+            padding: 15px 40px;
+            border-radius: 50px;
+            margin-top: 10px;
+        }
+        
+        .report-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            margin: 30px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .report-section h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 2em;
+        }
+        
+        .report-content {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            max-height: 600px;
+            overflow-y: auto;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .report-content::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .report-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .report-content::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+        
+        .download-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .error {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(235, 51, 73, 0.3);
+        }
+        
+        .visualizations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin: 30px 0;
+        }
+        
+        .chart-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chart-card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+        }
+        
+        .stat-card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        th {
+            background: rgba(102, 126, 234, 0.3);
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        td {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .visualizations {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌌 Exoplanet Detection System</h1>
+            <p>AI-Powered Analysis with Comprehensive Scientific Reports</p>
+        </div>
+        
+        <div class="form-section">
+            <h2>📡 Input Observational Parameters</h2>
+            <form method="POST" action="/predict" id="predictForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="koi_period">🔄 Orbital Period (days)</label>
+                        <input type="number" step="any" name="koi_period" id="koi_period" required placeholder="e.g., 3.5247">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="koi_duration">⏱️ Transit Duration (hours)</label>
+                        <input type="number" step="any" name="koi_duration" id="koi_duration" required placeholder="e.g., 2.8456">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="koi_depth">📉 Transit Depth (ppm)</label>
+                        <input type="number" step="any" name="koi_depth" id="koi_depth" required placeholder="e.g., 872.4">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="koi_prad">🌍 Planetary Radius (Earth radii)</label>
+                        <input type="number" step="any" name="koi_prad" id="koi_prad" required placeholder="e.g., 1.85">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="koi_teq">🌡️ Equilibrium Temperature (K)</label>
+                        <input type="number" step="any" name="koi_teq" id="koi_teq" required placeholder="e.g., 450">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="koi_model_snr">📊 Signal-to-Noise Ratio</label>
+                        <input type="number" step="any" name="koi_model_snr" id="koi_model_snr" required placeholder="e.g., 25.6">
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn-predict">🔍 Predict & Generate Report</button>
+                    <button type="button" class="btn-sample" onclick="loadSample()">🎲 Load Random Sample</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <h3>Analyzing data and generating AI-powered scientific report...</h3>
+            <p>This may take a few moments</p>
+        </div>
+        
+        {% if error %}
+        <div class="error">
+            <h3>⚠️ Error</h3>
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+        
+        {% if prediction %}
+        <div class="result">
+            <h2>{{ prediction }}</h2>
+            <div class="confidence">Confidence: {{ "%.2f"|format(confidence * 100) }}%</div>
+        </div>
+        {% endif %}
+        
+        {% if scientific_report %}
+        <div class="report-section">
+            <h2>📊 Comprehensive Scientific Analysis Report</h2>
+            <div class="report-content">{{ scientific_report }}</div>
+            
+            <div class="download-section">
+                <form method="POST" action="/download_report">
+                    <input type="hidden" name="report_text" value="{{ scientific_report }}">
+                    <input type="hidden" name="prediction" value="{{ prediction }}">
+                    <input type="hidden" name="confidence" value="{{ confidence }}">
+                    <input type="hidden" name="koi_period" value="{{ features[0] }}">
+                    <input type="hidden" name="koi_duration" value="{{ features[1] }}">
+                    <input type="hidden" name="koi_depth" value="{{ features[2] }}">
+                    <input type="hidden" name="koi_prad" value="{{ features[3] }}">
+                    <input type="hidden" name="koi_teq" value="{{ features[4] }}">
+                    <input type="hidden" name="koi_model_snr" value="{{ features[5] }}">
+                    <button type="submit" class="btn-download">📥 Download PDF Report</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="report-section">
+            <h2>📈 Model Performance Visualizations</h2>
+            
+            <div class="visualizations">
+                <div class="chart-card">
+                    <h3>🎯 ROC Curve</h3>
+                    <div id="rocCurve"></div>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>⚖️ Class Distribution</h3>
+                    <div id="classDistribution"></div>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>🔑 Feature Importance</h3>
+                    <div id="featureImportance"></div>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>📊 Confusion Matrix</h3>
+                    <div id="confusionMatrix"></div>
+                </div>
+            </div>
+            
+            <h2 style="margin-top: 50px;">📉 Feature Distributions</h2>
+            <div class="visualizations" id="featureDistributions"></div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>🎯 Model Metrics</h3>
+                <table>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Value</th>
+                    </tr>
+                    <tr>
+                        <td>Accuracy</td>
+                        <td>{{ "%.2f"|format(class_report['accuracy'] * 100) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Precision</td>
+                        <td>{{ "%.2f"|format(class_report['weighted avg']['precision'] * 100) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Recall</td>
+                        <td>{{ "%.2f"|format(class_report['weighted avg']['recall'] * 100) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>F1-Score</td>
+                        <td>{{ "%.2f"|format(class_report['weighted avg']['f1-score'] * 100) }}%</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="stat-card">
+                <h3>🔑 Top Features</h3>
+                <table>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Importance</th>
+                    </tr>
+                    {% for item in feature_importance[:6] %}
+                    <tr>
+                        <td>{{ item['feature'] }}</td>
+                        <td>{{ "%.4f"|format(item['importance']) }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            
+            <div class="stat-card">
+                <h3>📋 Confusion Matrix</h3>
+                <table>
+                    <tr>
+                        <th></th>
+                        <th>Pred Not</th>
+                        <th>Pred Exo</th>
+                    </tr>
+                    <tr>
+                        <th>Actual Not</th>
+                        <td>{{ conf_matrix[0][0] }}</td>
+                        <td>{{ conf_matrix[0][1] }}</td>
+                    </tr>
+                    <tr>
+                        <th>Actual Exo</th>
+                        <td>{{ conf_matrix[1][0] }}</td>
+                        <td>{{ conf_matrix[1][1] }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ROC Curve
+        const rocData = {{ roc_data|safe }};
+        const rocTrace = {
+            x: rocData.fpr,
+            y: rocData.tpr,
+            mode: 'lines',
+            name: 'ROC Curve',
+            line: {
+                color: '#667eea',
+                width: 3
+            }
+        };
+        
+        const diagonalTrace = {
+            x: [0, 1],
+            y: [0, 1],
+            mode: 'lines',
+            name: 'Random Classifier',
+            line: {
+                color: 'rgba(255, 255, 255, 0.3)',
+                width: 2,
+                dash: 'dash'
+            }
+        };
+        
+        const rocLayout = {
+            title: {
+                text: `AUC = ${rocData.auc.toFixed(3)}`,
+                font: { color: '#fff', size: 16 }
+            },
+            xaxis: { 
+                title: 'False Positive Rate',
+                color: '#fff',
+                gridcolor: 'rgba(255, 255, 255, 0.1)'
+            },
+            yaxis: { 
+                title: 'True Positive Rate',
+                color: '#fff',
+                gridcolor: 'rgba(255, 255, 255, 0.1)'
+            },
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0.2)',
+            font: { color: '#fff' },
+            showlegend: true,
+            legend: { font: { color: '#fff' } }
+        };
+        
+        Plotly.newPlot('rocCurve', [rocTrace, diagonalTrace], rocLayout, {responsive: true});
+        
+        // Class Distribution
+        const classDistData = {{ class_distribution|safe }};
+        const classTrace = {
+            labels: classDistData.labels,
+            values: classDistData.counts,
+            type: 'pie',
+            marker: {
+                colors: ['#667eea', '#764ba2']
+            },
+            textinfo: 'label+percent',
+            textfont: { size: 14, color: '#fff' },
+            hole: 0.4
+        };
+        
+        const classLayout = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            font: { color: '#fff' },
+            showlegend: true,
+            legend: { font: { color: '#fff' } }
+        };
+        
+        Plotly.newPlot('classDistribution', [classTrace], classLayout, {responsive: true});
+        
+        // Feature Importance
+        const featureImportance = {{ feature_importance|tojson }};
+        const featureTrace = {
+            x: featureImportance.map(f => f.importance),
+            y: featureImportance.map(f => f.feature),
+            type: 'bar',
+            orientation: 'h',
+            marker: {
+                color: featureImportance.map(f => f.importance),
+                colorscale: 'Viridis'
+            }
+        };
+        
+        const featureLayout = {
+            xaxis: { 
+                title: 'Importance',
+                color: '#fff',
+                gridcolor: 'rgba(255, 255, 255, 0.1)'
+            },
+            yaxis: { 
+                color: '#fff',
+                gridcolor: 'rgba(255, 255, 255, 0.1)'
+            },
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0.2)',
+            font: { color: '#fff' },
+            margin: { l: 120 }
+        };
+        
+        Plotly.newPlot('featureImportance', [featureTrace], featureLayout, {responsive: true});
+        
+        // Confusion Matrix
+        const confMatrix = {{ conf_matrix|tojson }};
+        const confTrace = {
+            z: confMatrix,
+            x: ['Predicted Not', 'Predicted Exoplanet'],
+            y: ['Actual Not', 'Actual Exoplanet'],
+            type: 'heatmap',
+            colorscale: 'Viridis',
+            text: confMatrix,
+            texttemplate: '%{text}',
+            textfont: { size: 18, color: '#fff' }
+        };
+        
+        const confLayout = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            font: { color: '#fff' },
+            xaxis: { color: '#fff' },
+            yaxis: { color: '#fff' }
+        };
+        
+        Plotly.newPlot('confusionMatrix', [confTrace], confLayout, {responsive: true});
+        
+        // Feature Distributions
+        const featureDist = {{ feature_distributions|safe }};
+        const distContainer = document.getElementById('featureDistributions');
+        
+        Object.keys(featureDist).forEach(feature => {
+            const chartDiv = document.createElement('div');
+            chartDiv.className = 'chart-card';
+            chartDiv.innerHTML = `<h3>${feature}</h3><div id="dist_${feature}"></div>`;
+            distContainer.appendChild(chartDiv);
+            
+            const exoTrace = {
+                x: featureDist[feature].bins,
+                y: featureDist[feature].histogram_exoplanet,
+                type: 'bar',
+                name: 'Exoplanet',
+                marker: { color: '#667eea', opacity: 0.7 }
+            };
+            
+            const notExoTrace = {
+                x: featureDist[feature].bins,
+                y: featureDist[feature].histogram_not_exoplanet,
+                type: 'bar',
+                name: 'Not Exoplanet',
+                marker: { color: '#764ba2', opacity: 0.7 }
+            };
+            
+            const distLayout = {
+                barmode: 'overlay',
+                xaxis: { 
+                    title: feature,
+                    color: '#fff',
+                    gridcolor: 'rgba(255, 255, 255, 0.1)'
+                },
+                yaxis: { 
+                    title: 'Frequency',
+                    color: '#fff',
+                    gridcolor: 'rgba(255, 255, 255, 0.1)'
+                },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0.2)',
+                font: { color: '#fff' },
+                showlegend: true,
+                legend: { font: { color: '#fff' } }
+            };
+            
+            Plotly.newPlot(`dist_${feature}`, [exoTrace, notExoTrace], distLayout, {responsive: true});
+        });
+        
+        function loadSample() {
+            fetch('/load_sample')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('koi_period').value = data.koi_period.toFixed(4);
+                    document.getElementById('koi_duration').value = data.koi_duration.toFixed(4);
+                    document.getElementById('koi_depth').value = data.koi_depth.toFixed(4);
+                    document.getElementById('koi_prad').value = data.koi_prad.toFixed(4);
+                    document.getElementById('koi_teq').value = data.koi_teq.toFixed(2);
+                    document.getElementById('koi_model_snr').value = data.koi_model_snr.toFixed(2);
+                })
+                .catch(error => console.error('Error loading sample:', error));
+        }
+        
+        document.getElementById('predictForm').addEventListener('submit', function() {
+            document.getElementById('loading').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+     <script>
+        const canvas = document.getElementById('sky-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        let azimuth = 0;
+        let altitude = 45;
+        let zoom = 1;
+        let autoTrack = false;
+        let showGrid = false;
+        let showLabels = true;
+        let nightMode = false;
+        let selectedTarget = null;
+        let gyroEnabled = false;
+        let arMode = false;
+
+        // Gyroscope variables
+        let alpha = 0; // rotation around z-axis
+        let beta = 0;  // rotation around x-axis
+        let gamma = 0; // rotation around y-axis
+        let initialAlpha = null;
+
+        const stars = [];
+        const constellations = [
+            { name: 'Orion', stars: [], color: '#0ff' },
+            { name: 'Ursa Major', stars: [], color: '#f0f' },
+            { name: 'Cassiopeia', stars: [], color: '#ff0' },
+            { name: 'Leo', stars: [], color: '#0f0' },
+            { name: 'Scorpius', stars: [], color: '#f80' },
+            { name: 'Cygnus', stars: [], color: '#0af' },
+            { name: 'Andromeda', stars: [], color: '#f5a' }
+        ];
+
+        class Star {
+            constructor(x, y, size, brightness, name = '') {
+                this.baseX = x;
+                this.baseY = y;
+                this.x = x;
+                this.y = y;
+                this.size = size;
+                this.brightness = brightness;
+                this.name = name;
+                this.twinkle = Math.random() * Math.PI * 2;
+            }
+
+            update(time) {
+                this.twinkle += 0.05;
+                this.brightness = 0.5 + Math.sin(this.twinkle) * 0.3;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.brightness;
+                ctx.fillStyle = nightMode ? '#ff0000' : '#ffffff';
+                ctx.shadowBlur = this.size * 3;
+                ctx.shadowColor = nightMode ? '#ff0000' : '#ffffff';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * zoom, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                if (showLabels && this.name && this.size > 1) {
+                    ctx.fillStyle = nightMode ? '#ff8888' : '#0ff';
+                    ctx.font = '12px monospace';
+                    ctx.fillText(this.name, this.x + 10, this.y - 10);
+                }
+            }
+        }
+
+        function initStars() {
+            for (let i = 0; i < 200; i++) {
+                const x = Math.random() * width;
+                const y = Math.random() * height;
+                const size = Math.random() * 2 + 0.5;
+                const brightness = Math.random() * 0.7 + 0.3;
+                stars.push(new Star(x, y, size, brightness));
+            }
+
+            constellations.forEach(constellation => {
+                for (let i = 0; i < 7; i++) {
+                    const x = Math.random() * width;
+                    const y = Math.random() * height;
+                    const size = Math.random() * 2 + 1.5;
+                    const name = `${constellation.name}-${i + 1}`;
+                    const star = new Star(x, y, size, 1, name);
+                    constellation.stars.push(star);
+                    stars.push(star);
+                }
+            });
+        }
+
+        function updateStarPositions() {
+            const centerX = width / 2;
+            const centerY = height / 2;
+            
+            let effectiveAzimuth = azimuth;
+            let effectiveAltitude = altitude;
+
+            if (arMode && gyroEnabled) {
+                effectiveAzimuth = alpha;
+                effectiveAltitude = 90 - beta; // Convert beta to altitude
+            }
+
+            const rotation = effectiveAzimuth * Math.PI / 180;
+
+            stars.forEach(star => {
+                const dx = star.baseX - centerX;
+                const dy = star.baseY - centerY;
+                star.x = centerX + (dx * Math.cos(rotation) - dy * Math.sin(rotation));
+                star.y = centerY + (dx * Math.sin(rotation) + dy * Math.cos(rotation));
+                star.y += (effectiveAltitude - 45) * 5;
+            });
+        }
+
+        function drawGrid() {
+            if (!showGrid) return;
+
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.2)';
+            ctx.lineWidth = 1;
+
+            for (let i = 0; i < width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, height);
+                ctx.stroke();
+            }
+
+            for (let i = 0; i < height; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(width, i);
+                ctx.stroke();
+            }
+
+            // Draw horizon line
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, height / 2);
+            ctx.lineTo(width, height / 2);
+            ctx.stroke();
+        }
+
+        function drawConstellations() {
+            constellations.forEach(constellation => {
+                ctx.strokeStyle = constellation.color;
+                ctx.lineWidth = 1.5;
+                ctx.globalAlpha = 0.5;
+
+                for (let i = 0; i < constellation.stars.length - 1; i++) {
+                    const star1 = constellation.stars[i];
+                    const star2 = constellation.stars[i + 1];
+                    ctx.beginPath();
+                    ctx.moveTo(star1.x, star1.y);
+                    ctx.lineTo(star2.x, star2.y);
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+            });
+        }
+
+        function animate() {
+            ctx.fillStyle = nightMode ? '#100000' : 'rgba(0, 0, 0, 0.95)';
+            ctx.fillRect(0, 0, width, height);
+
+            drawGrid();
+            drawConstellations();
+
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+
+            if (autoTrack && !arMode) {
+                azimuth += 0.1;
+                if (azimuth >= 360) azimuth = 0;
+                updateStarPositions();
+            }
+
+            updateHUD();
+            requestAnimationFrame(animate);
+        }
+
+        function updateHUD() {
+            const displayAzimuth = arMode && gyroEnabled ? alpha : azimuth;
+            const displayAltitude = arMode && gyroEnabled ? (90 - beta) : altitude;
+
+            document.getElementById('azimuth').textContent = displayAzimuth.toFixed(1) + '°';
+            document.getElementById('altitude').textContent = displayAltitude.toFixed(1) + '°';
+            document.getElementById('zoom').textContent = zoom.toFixed(1) + 'x';
+            
+            const compassDir = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+            const dirIndex = Math.round(displayAzimuth / 45) % 8;
+            document.getElementById('compass').textContent = compassDir[dirIndex];
+        }
+
+        function populateConstellations() {
+            const container = document.getElementById('constellation-items');
+            constellations.forEach(constellation => {
+                const item = document.createElement('div');
+                item.className = 'constellation-item';
+                item.textContent = `★ ${constellation.name}`;
+                item.style.color = constellation.color;
+                item.onclick = () => {
+                    selectedTarget = constellation.name;
+                    document.getElementById('target').textContent = constellation.name;
+                };
+                container.appendChild(item);
+            });
+        }
+
+        // Gyroscope handling
+        function handleOrientation(event) {
+            if (!arMode) return;
+
+            alpha = event.alpha || 0; // 0-360
+            beta = event.beta || 0;   // -180 to 180
+            gamma = event.gamma || 0; // -90 to 90
+
+            if (initialAlpha === null) {
+                initialAlpha = alpha;
+            }
+
+            // Normalize alpha relative to initial position
+            alpha = (alpha - initialAlpha + 360) % 360;
+
+            // Clamp beta to reasonable values
+            beta = Math.max(-90, Math.min(90, beta));
+
+            updateStarPositions();
+        }
+
+        async function requestGyroPermission() {
+            if (typeof DeviceOrientationEvent !== 'undefined' && 
+                typeof DeviceOrientationEvent.requestPermission === 'function') {
+                try {
+                    const permission = await DeviceOrientationEvent.requestPermission();
+                    if (permission === 'granted') {
+                        enableGyroscope();
+                        return true;
+                    }
+                } catch (error) {
+                    console.error('Error requesting gyroscope permission:', error);
+                    return false;
+                }
+            } else {
+                // Non-iOS devices
+                enableGyroscope();
+                return true;
+            }
+            return false;
+        }
+
+        function enableGyroscope() {
+            window.addEventListener('deviceorientation', handleOrientation);
+            gyroEnabled = true;
+            document.getElementById('gyro-status').textContent = '📱 Gyro: Active';
+            document.getElementById('gyro-status').classList.remove('inactive');
+            document.getElementById('permission-modal').style.display = 'none';
+        }
+
+        // Manual controls
+        let isDragging = false;
+        let lastX, lastY;
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (!arMode) {
+                isDragging = true;
+                lastX = e.clientX;
+                lastY = e.clientY;
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isDragging && !arMode) {
+                const dx = e.clientX - lastX;
+                const dy = e.clientY - lastY;
+                azimuth += dx * 0.5;
+                altitude = Math.max(-90, Math.min(90, altitude - dy * 0.5));
+                lastX = e.clientX;
+                lastY = e.clientY;
+                updateStarPositions();
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            zoom = Math.max(0.5, Math.min(3, zoom - e.deltaY * 0.001));
+        });
+
+        // Touch controls for mobile
+        let touchStartX, touchStartY;
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (!arMode && e.touches.length === 1) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (!arMode && e.touches.length === 1) {
+                e.preventDefault();
+                const dx = e.touches[0].clientX - touchStartX;
+                const dy = e.touches[0].clientY - touchStartY;
+                azimuth += dx * 0.3;
+                altitude = Math.max(-90, Math.min(90, altitude - dy * 0.3));
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                updateStarPositions();
+            }
+        });
+
+        // Control buttons
+        document.getElementById('ar-toggle').addEventListener('click', async function() {
+            if (!arMode) {
+                if (!gyroEnabled) {
+                    document.getElementById('permission-modal').style.display = 'block';
+                } else {
+                    arMode = true;
+                    this.classList.add('active');
+                    this.textContent = 'Disable AR';
+                    initialAlpha = null;
+                }
+            } else {
+                arMode = false;
+                this.classList.remove('active');
+                this.textContent = 'Enable AR';
+            }
+        });
+
+        document.getElementById('enable-gyro').addEventListener('click', async () => {
+            const success = await requestGyroPermission();
+            if (success) {
+                arMode = true;
+                document.getElementById('ar-toggle').classList.add('active');
+                document.getElementById('ar-toggle').textContent = 'Disable AR';
+            }
+        });
+
+        document.getElementById('skip-gyro').addEventListener('click', () => {
+            document.getElementById('permission-modal').style.display = 'none';
+        });
+
+        document.getElementById('auto-track').addEventListener('click', function() {
+            autoTrack = !autoTrack;
+            this.classList.toggle('active');
+        });
+
+        document.getElementById('night-mode').addEventListener('click', function() {
+            nightMode = !nightMode;
+            this.classList.toggle('active');
+        });
+
+        document.getElementById('show-grid').addEventListener('click', function() {
+            showGrid = !showGrid;
+            this.classList.toggle('active');
+        });
+
+        document.getElementById('labels').addEventListener('click', function() {
+            showLabels = !showLabels;
+            this.textContent = showLabels ? 'Labels ON' : 'Labels OFF';
+        });
+
+        document.getElementById('zoom-in').addEventListener('click', () => {
+            zoom = Math.min(3, zoom + 0.2);
+        });
+
+        document.getElementById('zoom-out').addEventListener('click', () => {
+            zoom = Math.max(0.5, zoom - 0.2);
+        });
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        // Initialize
+        initStars();
+        populateConstellations();
+        animate();
+
+        // Auto-show permission modal on mobile
+        if (/Mobi|Android/i.test(navigator.userAgent)) {
+            setTimeout(() => {
+                if (!gyroEnabled) {
+                    document.getElementById('permission-modal').style.display = 'block';
+                }
+            }, 1000);
+        }
+    </script>
+
+
+
+</body>
+</html>
